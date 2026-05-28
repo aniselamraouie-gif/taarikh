@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>منصة أنيس للبكالوريا - الإصدار الأضخم</title>
+    <style>
+        :root { --bg: #020617; --card: #1e293b; --accent: #38bdf8; --correct: #10b981; --wrong: #ef4444; }
+        body { background: var(--bg); color: white; font-family: 'Cairo', sans-serif; display: flex; justify-content: center; padding: 20px; margin: 0; }
+        .app-container { width: 100%; max-width: 650px; text-align: center; }
+        
+        .search-box { width: 100%; padding: 15px; border-radius: 12px; border: 2px solid #334155; background: var(--card); color: white; margin-bottom: 20px; font-size: 1rem; text-align: right; box-sizing: border-box; }
+        .results-list { background: var(--card); border-radius: 12px; margin-bottom: 20px; text-align: right; max-height: 250px; overflow-y: auto; display: none; border: 1px solid var(--accent); }
+        .result-item { padding: 12px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; font-size: 0.9rem; }
+        .result-item b { color: var(--accent); }
+
+        .stats-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; background: var(--card); padding: 15px; border-radius: 15px; margin-bottom: 25px; border: 1px solid #334155; }
+        .screen { background: #0f172a; border: 2px solid var(--accent); padding: 40px 20px; border-radius: 25px; min-height: 300px; margin-bottom: 25px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+        #display-main { font-size: 1.5rem; font-weight: bold; line-height: 1.6; color: #f8fafc; }
+        #display-sub { font-size: 2rem; color: var(--accent); margin-top: 25px; visibility: hidden; transition: 0.3s; }
+        
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        button { padding: 18px; border-radius: 15px; border: none; cursor: pointer; font-weight: bold; font-size: 1.1rem; }
+        .btn-main { background: var(--accent); color: #020617; grid-column: span 2; }
+        .btn-correct { background: var(--correct); color: white; display: none; }
+        .btn-wrong { background: var(--wrong); color: white; display: none; }
+        
+        .visible { visibility: visible !important; }
+        .badge { font-size: 0.8rem; background: rgba(56, 189, 248, 0.2); color: var(--accent); padding: 6px 12px; border-radius: 10px; margin-bottom: 15px; }
+        .add-section { background: var(--card); padding: 20px; border-radius: 20px; margin-top: 30px; border: 1px dashed #334155; text-align: right; }
+        .add-section input { width: 100%; padding: 10px; margin: 8px 0; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; box-sizing: border-box; }
+
+        /* شاشة القفل المحمية لكود التفعيل */
+        .lock-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #020617; display: flex; justify-content: center; align-items: center; z-index: 9999; padding: 20px; box-sizing: border-box; }
+        .lock-card { background: var(--card); padding: 30px; border-radius: 25px; border: 2px solid var(--accent); width: 100%; max-width: 450px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .lock-input { width: 100%; padding: 15px; margin: 20px 0; border-radius: 12px; border: 2px solid #334155; background: #0f172a; color: white; font-size: 1.2rem; text-align: center; letter-spacing: 2px; box-sizing: border-box; }
+        .lock-btn { width: 100%; padding: 15px; background: var(--accent); color: #020617; border-radius: 12px; border: none; font-weight: bold; font-size: 1.1rem; cursor: pointer; }
+        .tg-link { display: inline-block; margin-top: 20px; color: #38bdf8; text-decoration: none; font-size: 0.95rem; font-weight: bold; transition: 0.3s; }
+        .tg-link:hover { text-decoration: underline; color: #0ea5e9; }
+    </style>
+</head>
+<body>
+
+<div id="lock-screen" class="lock-overlay">
+    <div class="lock-card">
+        <h2 style="margin-top: 0; color: var(--accent);">🔐 المنصة محمية بكود تفعيل</h2>
+        <p style="color: #94a3b8; font-size: 0.95rem; line-height: 1.5;">يرجى إدخال كود التفعيل الصحيح لتتمكن من استخدام بنك التواريخ الشامل والاستفادة من كافة ميزات المنصة.</p>
+        
+        <input type="password" id="unlock-code" class="lock-input" placeholder="أدخل كود التفعيل هنا...">
+        <button onclick="checkAccessCode()" class="lock-btn">تفعيل الدخول 🚀</button>
+        
+        <a href="https://t.me/nananalldldl24" target="_blank" class="tg-link">👉 تريد الحصول على الكود؟ اضغط هنا مجاناً لتأخذه من قناتنا</a>
+    </div>
+</div>
+
+<div class="app-container">
+    <h2 style="margin-bottom: 10px;">📚 بنك التواريخ الشامل (ادعو لصاحب الموقع بنجاح وتحقيق اهدافه)</h2>
+    
+    <input type="text" id="search-input" class="search-box" placeholder="بحث سريع عن حدث أو تاريخ..." oninput="liveSearch()">
+    <div id="results-area" class="results-list"></div>
+
+    <div class="stats-bar">
+        <div>✅ أتقنت: <b id="good-count">0</b></div>
+        <div>❌ مراجعة: <b id="bad-count">0</b></div>
+        <div>📊 الإجمالي: <b id="total-count">0</b></div>
+    </div>
+
+    <div class="screen">
+        <span id="unit-tag" class="badge">التصنيف</span>
+        <div id="display-main">جاهز؟ اضغط للسحب</div>
+        <div id="display-sub">-- : -- : ----</div>
+    </div>
+
+    <div class="btn-grid">
+        <button id="spin-btn" class="btn-main" onclick="startSpin()">سحب عشوائي 🎲</button>
+        <button id="reveal-btn" class="btn-main" style="display:none;" onclick="reveal()">كشف الإجابة 🔓</button>
+        <button id="wrong-btn" class="btn-wrong" onclick="markAs(false)">أحتاج مراجعة ❌</button>
+        <button id="correct-btn" class="btn-correct" onclick="markAs(true)">حفظته تماماً ✅</button>
+    </div>
+
+    <div class="add-section">
+        <h4 style="margin: 0; text-align: center; color: var(--accent);">➕ إضافة تاريخ جديد</h4>
+        <input type="text" id="new-event" placeholder="الحدث..">
+        <input type="text" id="new-date" placeholder="التاريخ..">
+        <button onclick="addNewDate()" style="background: var(--accent); width: 100%; padding: 10px; border-radius: 8px; margin-top: 10px; color: #020617;">حفظ</button>
+    </div>
+
+    <button onclick="resetData()" style="background:none; color:#475569; font-size:0.7rem; margin-top:40px; border:none; cursor:pointer; text-decoration: underline;">إعادة الضبط</button>
+</div>
+
+<script>
+// مصفوفة البيانات الجديدة كلياً المبنية على ملفك المصحح المعتمد في البكالوريا
+const fullData = [
+    // --- الحرب الباردة ونظام دولي جديد (مرتبة زمنياً) ---
+    { e: "ميثاق الأطلسي (وثيقة بريطانية أمريكية وضعت أسس النظام الدولي بعد الحك الثانية)", d: "14 أوت 1941", u: "حرب باردة", s: 0 },
+    { e: "تأسيس جامعة الدول العربية (منظمة إقليمية أنشئت لتنسيق التعاون السياسي والعمل المشترك)", d: "22 مارس 1945", u: "حرب باردة", s: 0 },
+    { e: "القصف الذري على اليابان (إلقاء أمريكا قنبلتين نوويتين على هيروشيما وناغازاكي لإنهاء الحك الثانية)", d: "06 - 09 أوت 1945", u: "حرب باردة", s: 0 },
+    { e: "تأسيس هيئة الأمم المتحدة (منظمة دولية بديلة لعصبة الأمم بهدف حفظ السلم والأمن الدوليين)", d: "24 أكتوبر 1945", u: "حرب باردة", s: 0 },
+    { e: "إعلان مبدأ ترومان (سياسة أمريكية لتقديم الدعم المالي والعسكري للدول المهددة بالزحف الشيوعي)", d: "12 مارس 1947", u: "حرب باردة", s: 0 },
+    { e: "إعلان مبدأ جدانوف (رد سوفياتي يقسم العالم إلى معسكرين إمبريالي رأسمالي وديمقراطي اشتراكي)", d: "22 سبتمبر 1947", u: "حرب باردة", s: 0 },
+    { e: "إنشاء مكتب الكومينفورم (مكتب الإعلام الشيوعي لتنسيق الأنشطة وتوجيه الدعاية ضد الغرب)", d: "06 أكتوبر 1947", u: "حرب باردة", s: 0 },
+    { e: "تأسيس منظمة الكوميكون (مجلس التعاون الاقتصادي بين دول المعسكر الشرقي كرد على مشروع مارشال)", d: "25 جانفي 1949", u: "حرب باردة", s: 0 },
+    { e: "تأسيس حلف الناتو (حلف عسكري غربي بزعامة أمريكا للدفاع المشترك ومواجهة التهديد الشيوعي)", d: "04 أفريل 1949", u: "حرب باردة", s: 0 },
+    { e: "رفع الحصار عن برلين (إنهاء السوفيات حصار برلين الغربية بعد فشله بسبب الجسر الجوي الأمريكي)", d: "12 ماي 1949", u: "حرب باردة", s: 0 },
+    { e: "وفاة جوزيف ستالين (نهاية حكم ستالين المتشدد وبداية مرحلة القيادة الجماعية والتعايش السلمي)", d: "05 مارس 1953", u: "حرب باردة", s: 0 },
+    { e: "معركة ديان بيان فو (هزيمة عسكرية تاريخية لفرنسا في فيتنام عجلت بانسحابها من الهند الصينية)", d: "13 مارس - 07 ماي 1954", u: "حرب باردة", s: 0 },
+    { e: "انعقاد مؤتمر باندونغ (مؤتمر تضامني للدول الأفرو-آسيوية وضع المبادئ الأولى لحركة عدم الانحياز)", d: "18 - 24 أفريل 1955", u: "حرب باردة", s: 0 },
+    { e: "تأسيس حلف بغداد (حلف عسكري غربي في الشرق الأوسط ضم بريطانيا والعراق وتركيا لمحاصرة الشيوعية)", d: "24 فيفري 1955", u: "حرب باردة", s: 0 },
+    { e: "تأسيس حلف وارسو (تحالف عسكري للدول الاشتراكية بزعامة الاتحاد السوفياتي لمواجهة حلف الناتو)", d: "14 ماي 1955", u: "حرب باردة", s: 0 },
+    { e: "حل مكتب الكومينفورم (إلغاء السوفيات للمكتب كخطوة لتخفيف التوتر وإثبات نية التعايش السلمي)", d: "17 أفريل 1956", u: "حرب باردة", s: 0 },
+    { e: "تأميم قناة السويس (قرار شجاع للرئيس جمال عبد الناصر بتحويل القناة لملكية مصر وتسبب بالعدوان الثلاثي)", d: "26 جويلية 1956", u: "حرب باردة", s: 0 },
+    { e: "إعلان مشروع ايزنهاور (مشروع أمريكي لتقديم مساعدات مالية وعسكرية لدول الشرق الأوسط لملء الفراغ)", d: "05 جانفي 1957", u: "حرب باردة", s: 0 },
+    { e: "بناء جدار برلين (إقامة جدار يفصل برلين الشرقية عن الغربية لمنع الهجرة وعُرف بجدار العار)", d: "13 أوت 1961", u: "حرب باردة", s: 0 },
+    { e: "تأسيس حركة عدم الانحياز (منظمة دولية تأسست في مؤتمر بلغراد تبنت الحياد الإيجابي ورفضت التبعية)", d: "01 - 06 سبتمبر 1961", u: "حرب باردة", s: 0 },
+    { e: "توقيع اتفاقية سالت الأولى (أول اتفاقية رسمية بين أمريكا والسوفيات للحد من نشر الأسلحة الاستراتيجية)", d: "26 ماي 1972", u: "حرب باردة", s: 0 },
+    { e: "سقوط جدار برلين (فتح الحدود وتحطيم الجدار وهو رمز لبداية انهيار المعسكر الشيوعي وتوحيد ألمانيا)", d: "09 نوفمبر 1989", u: "حرب باردة", s: 0 },
+    { e: "انعقاد مؤتمر مالطا (لقاء بوش وغورباتشوف الذي تم فيه الإعلان رسمياً عن نهاية صراع الحرب الباردة)", d: "02 - 03 ديسمبر 1989", u: "حرب باردة", s: 0 },
+    { e: "تفكك الاتحاد السوفياتي (استقالة غورباتشوف وإنزال العلم السوفياتي وظهور روسيا ونهاية القطبية الثنائية)", d: "25 ديسمبر 1991", u: "حرب باردة", s: 0 },
+
+    // --- الثورة الجزائرية (مرتبة زمنياً) ---
+    { e: "صدور بيان 10 فيفري (وثيقة صاغتها الحركة الوطنية فرحات عباس طالبت بجمهورية جزائرية وإصلاحات)", d: "10 فيفري 1943", u: "ثورة جزائرية", s: 0 },
+    { e: "مجازر 8 ماي (قمع استعماري وحشي للمظاهرات السلمية خلف 45 ألف شهيد وأكد عقم النضال السياسي)", d: "08 ماي 1945", u: "ثورة جزائرية", s: 0 },
+    { e: "تأسيس المنظمة الخاصة (جناح عسكري سري لحزب الشعب وحركة الانتصار مهمته الإعداد المادي والعسكري)", d: "15 فيفري 1947", u: "ثورة جزائرية", s: 0 },
+    { e: "صدور القانون الخاص (دستور 1947 وهو مناورة فرنسية تضمنت إصلاحات حبر على ورق لامتصاص الغضب)", d: "20 سبتمبر 1947", u: "ثورة جزائرية", s: 0 },
+    { e: "اكتشاف المنظمة الخاصة (تمكن الشرطة الفرنسية من تفكيك الشبكة السرية وملاحقة واعتقال قادتها بعد حادثة تبسة)", d: "08 مارس 1950", u: "ثورة جزائرية", s: 0 },
+    { e: "أزمة حركة انتصار الحريات (انقسام حاد داخل الحزب بين المصاليين والمركزيين عجل بظهور التيار الثوري)", d: "أفريل 1954", u: "ثورة جزائرية", s: 0 },
+    { e: "اجتماع مجموعة 22 (اجتماع تاريخي بالمدنية برئاسة مصطفى بن بولعيد تقرر فيه اللجوء إلى العمل المسلح)", d: "23 جوان 1954", u: "ثورة جزائرية", s: 0 },
+    { e: "اجتماع لجنة الستة الأخير (وضع الصياغة النهائية لبيان أول نوفمبر، تحديد اسم جبهة وجيش التحرير وضبط ساعة الصفر)", d: "23 أكتوبر 1954", u: "ثورة جزائرية", s: 0 },
+    { e: "اندلاع الثورة التحريرية (انطلاق العمل المسلح بضربات متزامنة في مختلف المناطق وإصدار بيان أول نوفمبر)", d: "01 نوفمبر 1954", u: "ثورة جزائرية", s: 0 },
+    { e: "تعيين جاك سوستال (تعيينه حاكماً عاماً فرنسياً للجزائر حيث طبق خطة إغرائية وقمعية لربط الجزائر بفرنسا)", d: "15 فيفري 1955", u: "ثورة جزائرية", s: 0 },
+    { e: "هجومات الشمال القسنطيني (عمليات عسكرية كبرى بالمنطقة الثانية بقيادة زيغود يوسف فكت الحصار ودولت القضية)", d: "20 أوت 1955", u: "ثورة جزائرية", s: 0 },
+    { e: "إضراب الطلبة الجزائريين (هجرة مقاعد الدراسة والتحاق الطلبة بالثورة مما دعمها بنخبة مثقفة وأفشل خطط فرنسا)", d: "19 ماي 1956", u: "ثورة جزائرية", s: 0 },
+    { e: "انعقاد مؤتمر الصومام (مؤتمر تنظيمي تاريخي بجاية وضع مؤسسات الثورة وأقر مبدأ أولوية الداخلي على الخارجي)", d: "20 أوت 1956", u: "ثورة جزائرية", s: 0 },
+    { e: "القرصنة الجوية واختطاف القادة (اختطاف فرنسا لطائرة الزعماء الخمسة للثورة وهي أول عملية قرصنة جوية)", d: "22 أكتوبر 1956", u: "ثورة جزائرية", s: 0 },
+    { e: "إضراب الثمانية أيام (إضراب شامل استجاب له الشعب لتدعيم جبهة التحرير تزامناً مع عرض القضية في الأمم المتحدة)", d: "28 جانفي - 04 فيفري 1957", u: "ثورة جزائرية", s: 0 },
+    { e: "تمرد الجيش بالجزائر (تمرد غلاة الاستعمار والجيش الفرنسي بالجزائر مما أدى لسقوط الحكومة وعودة ديغول)", d: "13 ماي 1958", u: "ثورة جزائرية", s: 0 },
+    { e: "تأسيس الحكومة المؤقتة (إعلان قيام الحكومة المؤقتة للجمهورية الجزائرية بالقاهرة برئاسة فرحات عباس كممثل شرعي)", d: "19 سبتمبر 1958", u: "ثورة جزائرية", s: 0 },
+    { e: "إعلان مشروع قسنطينة (مشروع اقتصادي واجتماعي إغرائي طرحه ديغول لفصل الشعب عن الثورة وإفشالها)", d: "03 أكتوبر 1958", u: "ثورة جزائرية", s: 0 },
+    { e: "طرح مناورة سلم الشجعان (نداء وجهه ديغول للثوار لتسليم أسلحتهم مقابل العفو وفضته جبهة التحرير جملة وتفصيلاً)", d: "23 أكتوبر 1958", u: "ثورة جزائرية", s: 0 },
+    { e: "مظاهرات 11 ديسمبر (خروج جماهيري عارم أكد التفاف الشعب حول الثورة وأقنع ديغول بضرورة التفاوض الحتمي)", d: "11 ديسمبر 1960", u: "ثورة جزائرية", s: 0 },
+    { e: "مفاوضات إيفيان الأولى (انطلاق المحادثات الرسمية بفرنسا وفشلت بسبب تمسك فرنسا بفصل الصحراء وتجزئة الشعب)", d: "20 ماي 1961", u: "ثورة جزائرية", s: 0 },
+    { e: "مظاهرات الجزائريين بباريس (قمع دموي وحشي لمتظاهرين سلميين من المهاجرين بباريس رمي في نهر السين بطلب من بابون)", d: "17 أكتوبر 1961", u: "ثورة جزائرية", s: 0 },
+    { e: "توقيع اتفاقيات إيفيان الثانية (التوقيع على الاتفاقيات النهائية لإيفيان الثانية التي أقرت الاعتراف الكامل بسيادة الجزائر)", d: "18 مارس 1962", u: "ثورة جزائرية", s: 0 },
+    { e: "وقف إطلاق النار (الدخول الرسمي لوقف القتال حيز التنفيذ ويحتفل به الجزائريون كعيد للنصر)", d: "19 مارس 1962", u: "ثورة جزائرية", s: 0 },
+    { e: "استفتاء تقرير المصير (تصويت الشعب الجزائري بشكل ساحق وبنسبة 99.72% لصالح الاستقلال التام والحرية)", d: "01 جويلية 1962", u: "ثورة جزائرية", s: 0 },
+    { e: "الإعلان الرسمي عن الاستقلال (استرجاع السيادة الوطنية رسمياً واختير اليوم تيمناً وتاريخاً لذكرى الاحتلال عام 1830)", d: "05 جويلية 1962", u: "ثورة جزائرية", s: 0 }
+];
+
+let database = JSON.parse(localStorage.getItem('anis_final_database')) || fullData;
+let currentItem = null;
+
+// التحقق من حالة الدخول الآمن مدى الحياة
+function initSecurity() {
+    const isUnlocked = localStorage.getItem('anis_forever_unlocked');
+    if (isUnlocked === 'true') {
+        document.getElementById('lock-screen').style.display = 'none';
+    }
+}
+
+// دالة التحقق من الكود الجديد وتذكر المستخدم مدى الحياة
+function checkAccessCode() {
+    const inputCode = document.getElementById('unlock-code').value.trim();
+    const correctCode = "21012209"; // الكود الجديد المحدث
+    
+    if (inputCode === correctCode) {
+        localStorage.setItem('anis_forever_unlocked', 'true');
+        document.getElementById('lock-screen').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('lock-screen').style.display = 'none';
+        }, 300);
+    } else {
+        alert("❌ كود التفعيل خاطئ! تأكد من الكود أو احصل عليه مجاناً من الرابط بالأسفل.");
+    }
+}
+
+function save() { localStorage.setItem('anis_final_database', JSON.stringify(database)); updateStats(); }
+
+function updateStats() {
+    document.getElementById('good-count').innerText = database.filter(i => i.s > 2).length;
+    document.getElementById('bad-count').innerText = database.filter(i => i.s < 0).length;
+    document.getElementById('total-count').innerText = database.length;
+}
+
+function liveSearch() {
+    const term = document.getElementById('search-input').value.toLowerCase();
+    const area = document.getElementById('results-area');
+    if(term.length < 2) { area.style.display="none"; return; }
+    const filtered = database.filter(i => i.e.includes(term) || i.d.includes(term));
+    area.innerHTML = filtered.map(i => `<div class="result-item"><span>${i.e}</span><b>${i.d}</b></div>`).join('');
+    area.style.display = "block";
+}
+
+function startSpin() {
+    document.getElementById('display-sub').classList.remove('visible');
+    document.getElementById('reveal-btn').style.display = "none";
+    let mode = Math.random() > 0.5;
+    let count = 0;
+    let spin = setInterval(() => {
+        let temp = database[Math.floor(Math.random()*database.length)];
+        document.getElementById('display-main').innerText = mode ? temp.e : temp.d;
+        count++;
+        if(count > 10) { clearInterval(spin); selectFinal(mode); }
+    }, 50);
+}
+
+function selectFinal(mode) {
+    let sorted = [...database].sort((a,b) => a.s - b.s);
+    currentItem = sorted[Math.floor(Math.random() * Math.min(10, sorted.length))];
+    document.getElementById('display-main').innerText = mode ? currentItem.e : currentItem.d;
+    document.getElementById('display-sub').innerText = mode ? currentItem.d : currentItem.e;
+    document.getElementById('unit-tag').innerText = currentItem.u;
+    document.getElementById('spin-btn').style.display = "none";
+    document.getElementById('reveal-btn').style.display = "block";
+}
+
+function reveal() {
+    document.getElementById('display-sub').classList.add('visible');
+    document.getElementById('reveal-btn').style.display = "none";
+    document.getElementById('correct-btn').style.display = "block";
+    document.getElementById('wrong-btn').style.display = "block";
+}
+
+function markAs(correct) {
+    let idx = database.findIndex(i => i.e === currentItem.e);
+    database[idx].s += correct ? 3 : -2;
+    save();
+    document.getElementById('correct-btn').style.display="none";
+    document.getElementById('wrong-btn').style.display="none";
+    document.getElementById('spin-btn').style.display="block";
+}
+
+function addNewDate() {
+    const ev = document.getElementById('new-event').value;
+    const dt = document.getElementById('new-date').value;
+    if(ev && dt) {
+        database.push({ e: ev, d: dt, u: "إضافة", s: 0 });
+        save();
+        alert("تم الحفظ!");
+    }
+}
+
+function resetData() { 
+    if(confirm("تصفير كل شيء؟")) { 
+        localStorage.removeItem('anis_final_database'); 
+        localStorage.removeItem('anis_forever_unlocked');
+        location.reload(); 
+    } 
+}
+
+window.onload = function() {
+    initSecurity();
+    updateStats();
+};
+</script>
+</body>
+</html>
